@@ -9,6 +9,32 @@
       if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
         document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0");
     </script>
+    <script>
+      // Punt 41: lukt het laden niet (geen verbinding, of een bestand dat na een update weg is), dan geen leeg scherm maar een
+      // melding met een knop. Werkt ook als het startbestand zelf ontbreekt.
+      window.vpLaadFout = function () {
+        var vak = document.getElementById("root");
+        if (!vak) return document.addEventListener("DOMContentLoaded", window.vpLaadFout, { once: true });
+        if (document.getElementById("laadfout")) return;
+        var melding = document.createElement("div");
+        melding.id = "laadfout";
+        melding.setAttribute("role", "alert");
+        melding.style.cssText = "max-width:24rem;margin:0 auto;padding:1.5rem 1rem;font-family:'Inter Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;color:#122318;background:#FBF5E4";
+        melding.innerHTML =
+          '<p style="margin:0 0 1rem">De poule kon niet worden geladen. Probeer het opnieuw.</p><button type="button" style="width:100%;min-height:2.75rem;border:0;border-radius:0.75rem;background:#E5A94A;color:#122318;font:inherit;font-weight:700">Opnieuw proberen</button>';
+        melding.querySelector("button").onclick = function () {
+          location.reload();
+        };
+        vak.before(melding);
+      };
+      window.addEventListener(
+        "error",
+        function (e) {
+          if (e.target && e.target.tagName === "SCRIPT") window.vpLaadFout();
+        },
+        true
+      );
+    </script>
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/12/icoon.svg" />
     <link rel="apple-touch-icon" href="/12/icoon-180.png" />
@@ -16,7 +42,7 @@
     <meta name="apple-mobile-web-app-title" content="Voorspellingen" />
     <meta name="theme-color" content="#0B2E1F" />
     <title>Seizoensvoorspellingen</title>
-    <script type="module" crossorigin src="/12/assets/index-Lpqmh3UO.js"></script>
+    <script type="module" crossorigin src="/12/assets/index-Dn6bEl_8.js"></script>
     <link rel="modulepreload" crossorigin href="/12/assets/jsx-runtime-DucVszRl.js">
     <link rel="stylesheet" crossorigin href="/12/assets/index-DFVHvHEp.css">
   </head>

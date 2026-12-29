@@ -12,9 +12,30 @@
     <script>
       // Punt 41: lukt het laden niet (geen verbinding, of een bestand dat na een update weg is), dan geen leeg scherm maar een
       // melding met een knop. Werkt ook als het startbestand zelf ontbreekt.
+      // Punt 42 (Kalle, 29 december 2026): eerst één keer vanzelf opnieuw laden, met de startpagina vers van de server: de
+      // browser bewaart die hooguit 10 minuten en vraagt vlak na een update dus soms bestanden die weg zijn. Lukt het binnen
+      // een minuut weer niet (of is er geen verbinding), dan de melding.
+      function versLaden(mislukt) {
+        fetch(location.pathname, { cache: "reload" }).then(function (r) {
+          if (!r.ok) throw 0;
+          location.reload();
+        }).catch(mislukt);
+      }
       window.vpLaadFout = function () {
+        try {
+          var vorige = Number(sessionStorage.getItem("vp-herladen"));
+          if (window.vpHerlaadt) return;
+          if (!(Date.now() - vorige < 60000)) {
+            sessionStorage.setItem("vp-herladen", String(Date.now()));
+            window.vpHerlaadt = true;
+            return versLaden(toonLaadFout);
+          }
+        } catch (e) {}
+        toonLaadFout();
+      };
+      function toonLaadFout() {
         var vak = document.getElementById("root");
-        if (!vak) return document.addEventListener("DOMContentLoaded", window.vpLaadFout, { once: true });
+        if (!vak) return document.addEventListener("DOMContentLoaded", toonLaadFout, { once: true });
         if (document.getElementById("laadfout")) return;
         var melding = document.createElement("div");
         melding.id = "laadfout";
@@ -23,10 +44,12 @@
         melding.innerHTML =
           '<p style="margin:0 0 1rem">De poule kon niet worden geladen. Probeer het opnieuw.</p><button type="button" style="width:100%;min-height:2.75rem;border:0;border-radius:0.75rem;background:#E5A94A;color:#122318;font:inherit;font-weight:700">Opnieuw proberen</button>';
         melding.querySelector("button").onclick = function () {
-          location.reload();
+          versLaden(function () {
+            location.reload();
+          });
         };
         vak.before(melding);
-      };
+      }
       window.addEventListener(
         "error",
         function (e) {
